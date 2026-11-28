@@ -2,14 +2,18 @@
 Smart Semantic Search using Sentence Embeddings
 Uses sentence transformers for semantic event search
 """
+import os
 import sqlite3
 from collections import defaultdict
 import math
 import re
 
+DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'events.db')
+
+
 class SemanticSearch:
-    def __init__(self, db_name='events.db'):
-        self.db_name = db_name
+    def __init__(self, db_name=None):
+        self.db_name = db_name or DEFAULT_DB_PATH
         # Try to use sentence transformers if available, otherwise fallback to TF-IDF
         self.use_embeddings = False
         self.model = None

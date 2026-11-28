@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: events-navigator-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 2 --worker-class gthread --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: FRONTEND_URL
+        sync: false
+      - key: KSAC_SECRET_KEY
+        sync: false
+      - key: FACULTY_SECRET_KEY
+        sync: false
+      - key: SOCIETY_PRESIDENT_SECRET_KEY
+        sync: false
+      - key: ADMIN_SECRET_KEY
+        sync: false

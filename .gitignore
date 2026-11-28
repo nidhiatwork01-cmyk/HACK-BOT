@@ -90,3 +90,7 @@ htmlcov/
 coverage.xml
 *.cover
 .env*.local
+
+# Vercel local link metadata
+.vercel
+

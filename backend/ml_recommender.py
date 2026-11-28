@@ -2,13 +2,17 @@
 ML Event Recommendation System
 Uses collaborative filtering and content-based filtering to recommend events
 """
+import os
 import sqlite3
 from collections import defaultdict
 import math
 
+DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'events.db')
+
+
 class EventRecommender:
-    def __init__(self, db_name='events.db'):
-        self.db_name = db_name
+    def __init__(self, db_name=None):
+        self.db_name = db_name or DEFAULT_DB_PATH
     
     def get_user_event_matrix(self):
         """Build user-event interaction matrix from registrations and requests"""

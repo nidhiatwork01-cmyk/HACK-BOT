@@ -37,10 +37,12 @@ else:
 
 app = Flask(__name__, static_folder=static_folder, static_url_path="/")
 
-# CORS configuration - allow local dev, configured frontend URL(s), and Azure hosts
+# CORS configuration - allow local dev, configured frontend URL(s), Vercel, Render, and Azure hosts
 cors_origins = [
     "http://localhost:3000",
     "http://localhost:5173",
+    r"^https://.*\.vercel\.app$",
+    r"^https://.*\.onrender\.com$",
     r"^https://.*\.azurewebsites\.net$",
     r"^https://.*\.azurestaticapps\.net$",
 ]
@@ -48,7 +50,7 @@ cors_origins = [
 frontend_urls = os.environ.get("FRONTEND_URL", "")
 if frontend_urls:
     for url in frontend_urls.split(","):
-        clean_url = url.strip()
+        clean_url = url.strip().rstrip("/")
         if clean_url:
             cors_origins.append(clean_url)
 
@@ -66,7 +68,11 @@ app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY", "your-secret-key-change-in-production-2024"
 )
 
-DB_NAME = os.path.join(os.path.dirname(__file__), "events.db")
+DB_NAME = os.environ.get(
+    "DB_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "events.db")
+)
+recommender.db_name = DB_NAME
+semantic_search.db_name = DB_NAME
 
 # School email domains (customize for your school)
 SCHOOL_EMAIL_DOMAINS = ["kiit.ac.in"]  # Only KIIT email addresses allowed
@@ -1778,12 +1784,18 @@ init_db()
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def serve_react(path):
-    """Serve React app for all non-API routes"""
+    """Serve React app for all non-API routes, or API status when backend-only."""
     if not app.static_folder:
-        return (
-            "Frontend build not found. Run the Vite dev server or build the frontend.",
-            404,
-        )
+        if path == "":
+            return jsonify(
+                {
+                    "message": "Events Navigator Backend API",
+                    "status": "running",
+                    "health": "/health",
+                    "api": "/api/events",
+                }
+            ), 200
+        return jsonify({"error": "Not found"}), 404
     if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
         return app.send_static_file(path)
     else:
